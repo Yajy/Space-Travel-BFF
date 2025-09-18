@@ -13,6 +13,7 @@ public class OrderMapper {
                 .setScheduleId(dto.getScheduleId())
                 .setPassengerId(dto.getPassengerId())
                 .setNumberOfSeats(dto.getNumberOfSeats())
+                .setDepartureDate(dto.getDepartureDate())
                 .build();
     }
 

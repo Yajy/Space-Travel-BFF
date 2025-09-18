@@ -27,16 +27,18 @@ public class FlightServiceImpl implements FlightService {
         SearchFlightsRequest grpcRequest = flightMapper.mapToSearchRequest(
             request.getSourceName(),
             request.getDestinationName(),
-                request.getDepartureDate()
+                request.getDepartureDate(),
+                request.getPageNumber(),
+                request.getPageSize()
         );
 
         SearchFlightsResponse grpcResponse = flightGrpcClient.searchFlights(grpcRequest);
 
-        return flightMapper.mapSearchResponse(grpcResponse.getFlightsList());
+        return flightMapper.mapSearchResponse(grpcResponse);
     }
 
     @Override
-    public FlightDto getFlightDetails(String scheduleId) {
+    public FlightDtoResponse getFlightDetails(String scheduleId) {
         if (scheduleId == null || scheduleId.trim().isEmpty()) {
             throw new IllegalArgumentException("Schedule ID cannot be null or empty");
         }
@@ -51,7 +53,7 @@ public class FlightServiceImpl implements FlightService {
     }
 
     @Override
-    public FlightDto createFlight(FlightDto flight) {
+    public FlightDtoResponse createFlight(FlightDto flight) {
         if (flight == null) {
             throw new IllegalArgumentException("Flight data cannot be null");
         }
@@ -88,7 +90,7 @@ public class FlightServiceImpl implements FlightService {
 
         UpdatePaymentStatusRequest grpcRequest = UpdatePaymentStatusRequest.newBuilder()
             .setOrderId(safeString(request.getOrderId()))
-            .setPaymentStatus(safeString(request.getPaymentStatus()))
+            .setPaymentStatus(request.isPaymentStatus())
             .build();
 
         flightGrpcClient.updatePaymentStatus(grpcRequest);

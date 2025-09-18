@@ -15,6 +15,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api/flights")
+@CrossOrigin(origins = "http://localhost:5173")
 public class FlightController {
 
     @Autowired
@@ -26,14 +27,25 @@ public class FlightController {
     // GET /api/flights/search?source={source}&destination={destination}&date={YYYY-MM-DD}
     @GetMapping("/search")
     public ResponseEntity<SearchFlightsResponseDto> searchFlights(
-        @RequestParam String source,
-        @RequestParam String destination,
-        @RequestParam(required = false) String date
+            @RequestParam String source,
+            @RequestParam String destination,
+            @RequestParam(required = false) String date,
+            @RequestParam(name = "page", defaultValue = "0") Integer page,
+            @RequestParam(name = "size", defaultValue = "10") Integer size
     ) {
+
+        System.out.println("BFF received - source: " + source + ", destination: " + destination +
+                ", date: " + date + ", page: " + page + ", size: " + size);
+
         SearchFlightsRequestDto request = new SearchFlightsRequestDto();
         request.setSourceName(source);
         request.setDestinationName(destination);
         request.setDepartureDate(date);
+        request.setPageNumber(page);
+        request.setPageSize(size);
+
+        System.out.println("BFF sending to flight service - pageNumber: " + request.getPageNumber() +
+                ", pageSize: " + request.getPageSize());
 
         SearchFlightsResponseDto response = flightService.searchFlights(request);
         return ResponseEntity.ok(response);
@@ -41,10 +53,10 @@ public class FlightController {
 
     // GET /api/flights/{flightId}?date={YYYY-MM-DD}
     @GetMapping("/{scheduleId}")
-    public ResponseEntity<FlightDto> getFlightDetails(
+    public ResponseEntity<FlightDtoResponse> getFlightDetails(
         @PathVariable String scheduleId
     ) {
-        FlightDto flight = flightService.getFlightDetails(scheduleId);
+        FlightDtoResponse flight = flightService.getFlightDetails(scheduleId);
         if(flight.getFlightId().isEmpty()) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Flight not found for scheduleId: " + scheduleId);
         }
@@ -53,8 +65,8 @@ public class FlightController {
 
     // POST /api/flights
     @PostMapping
-    public ResponseEntity<FlightDto> createFlight(@Valid @RequestBody FlightDto request) {
-        FlightDto createdFlight = flightService.createFlight(request);
+    public ResponseEntity<FlightDtoResponse> createFlight(@Valid @RequestBody FlightDto request) {
+        FlightDtoResponse createdFlight = flightService.createFlight(request);
         return ResponseEntity.ok(createdFlight);
     }
 }

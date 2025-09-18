@@ -16,11 +16,11 @@ public class FlightMapper {
     @Autowired
     private DateUtils dateUtils;
 
-    public SearchFlightsResponseDto mapSearchResponse(List<Flight> grpcFlights) {
-        List<FlightDto> flightDtos = new ArrayList<>();
+    public SearchFlightsResponseDto mapSearchResponse(SearchFlightsResponse grpcResponse) {
+        List<FlightDtoResponse> flightDtoResponses = new ArrayList<>();
 
-        for (Flight grpcFlight : grpcFlights) {
-            FlightDto dto = new FlightDto();
+        for (Flight grpcFlight : grpcResponse.getFlightsList()) {
+            FlightDtoResponse dto = new FlightDtoResponse();
             dto.setFlightId(grpcFlight.getFlightId());
             dto.setFlightName(grpcFlight.getFlightName());
             dto.setSourceName(grpcFlight.getSourceName());
@@ -28,18 +28,23 @@ public class FlightMapper {
             dto.setPrice(grpcFlight.getPrice());
             dto.setSeatType(grpcFlight.getSeatType());
 
-            List<ScheduleDto> allSchedules = mapSchedules(grpcFlight.getSchedulesList());
+            List<ScheduleDtoForResponse> allSchedules = mapSchedules(grpcFlight.getSchedulesList());
             dto.setSchedules(allSchedules);
-            flightDtos.add(dto);
+            flightDtoResponses.add(dto);
         }
 
         SearchFlightsResponseDto response = new SearchFlightsResponseDto();
-        response.setFlights(flightDtos);
+        response.setFlights(flightDtoResponses);
+
+        response.setTotalPages(grpcResponse.getTotalPages());
+        response.setTotalElements(grpcResponse.getTotalElements());
+        response.setCurrentPage(grpcResponse.getPageNumber());
+        response.setPageSize(grpcResponse.getPageSize());
         return response;
     }
 
-    public FlightDto mapFlightDetails(Flight grpcFlight) {
-        FlightDto dto = new FlightDto();
+    public FlightDtoResponse mapFlightDetails(Flight grpcFlight) {
+        FlightDtoResponse dto = new FlightDtoResponse();
         dto.setFlightId(grpcFlight.getFlightId());
         dto.setFlightName(grpcFlight.getFlightName());
         dto.setSourceName(grpcFlight.getSourceName());
@@ -48,19 +53,19 @@ public class FlightMapper {
         dto.setSeatType(grpcFlight.getSeatType());
         dto.setAdditionalInfo(grpcFlight.getAdditionalInfo());
 
-        List<ScheduleDto> allSchedules = mapSchedules(grpcFlight.getSchedulesList());
+        List<ScheduleDtoForResponse> allSchedules = mapSchedules(grpcFlight.getSchedulesList());
         dto.setSchedules(allSchedules);
         return dto;
     }
 
 
-    private List<ScheduleDto> mapSchedules(List<Schedule> grpcSchedules) {
-        List<ScheduleDto> schedules = new ArrayList<>();
+    private List<ScheduleDtoForResponse> mapSchedules(List<Schedule> grpcSchedules) {
+        List<ScheduleDtoForResponse> schedules = new ArrayList<>();
 
         for (Schedule grpcSchedule : grpcSchedules) {
-            ScheduleDto schedule = new ScheduleDto();
+            ScheduleDtoForResponse schedule = new ScheduleDtoForResponse();
             schedule.setScheduleId(grpcSchedule.getScheduleId());
-            schedule.setDayOfWeek(grpcSchedule.getDayOfWeek());
+            //schedule.setDayOfWeek(grpcSchedule.getDayOfWeek());
             schedule.setDepartureTime(grpcSchedule.getDepartureTime());
             schedule.setArrivalTime(grpcSchedule.getArrivalTime());
             schedule.setAvailableSeats(grpcSchedule.getAvailableSeats());
@@ -70,11 +75,13 @@ public class FlightMapper {
         return schedules;
     }
 
-    public SearchFlightsRequest mapToSearchRequest(String source, String destination, String departureDate) {
+    public SearchFlightsRequest mapToSearchRequest(String source, String destination, String departureDate, int pageNumber, int pageSize) {
         SearchFlightsRequest.Builder builder = SearchFlightsRequest.newBuilder()
             .setSourceName(source != null ? source : "")
             .setDestinationName(destination != null ? destination : "")
-                .setDepartureDate(departureDate);
+                .setDepartureDate(departureDate)
+                .setPageNumber(pageNumber)
+                .setPageSize(pageSize);
 
         return builder.build();
     }

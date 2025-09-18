@@ -38,7 +38,7 @@ public class PassengerMapper {
     }
 
     public SigninResponse toDto(AuthenticatePassengerResponse grpcRes) {
-        return new SigninResponse(grpcRes.getSuccess(), grpcRes.getErrorMessage());
+        return new SigninResponse(grpcRes.getPassengerId(), grpcRes.getSuccess(), grpcRes.getErrorMessage());
     }
 
     public LogoutResponseDto toDto(LogoutResponse grpcRes) {

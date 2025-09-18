@@ -5,5 +5,5 @@ import lombok.Data;
 @Data
 public class UpdatePaymentStatusRequestDto {
     private String orderId;
-    private String paymentStatus; // SUCCESS, FAILURE
+    private boolean paymentStatus;
 }

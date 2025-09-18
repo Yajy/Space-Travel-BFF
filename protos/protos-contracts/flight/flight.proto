@@ -33,6 +33,8 @@ message SearchFlightsRequest {
     string source_name = 1;
     string destination_name = 2;
     string departure_date = 3;
+    int32 page_number = 4;
+    int32 page_size = 5;
 }
 
 message GetFlightDetailsRequest {
@@ -42,6 +44,10 @@ message GetFlightDetailsRequest {
 
 message SearchFlightsResponse {
     repeated Flight flights = 1;
+    int32 page_number = 2;
+    int32 page_size = 3;
+    int64 total_elements = 4;
+    int32 total_pages = 5;
 }
 
 message GetFlightDetailsResponse {
@@ -72,7 +78,7 @@ message LockSeatsResponse {
 
 message UpdatePaymentStatusRequest {
     string order_id = 1;
-    string payment_status = 2;
+    bool payment_status = 2;
 }
 
 message UpdatePaymentStatusResponse {
